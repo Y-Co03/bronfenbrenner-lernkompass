@@ -1,0 +1,520 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktiver Lernleitfaden: Bronfenbrenners Theorie</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chosen Palette: Academic Calm -->
+    <!-- Application Structure Plan: The SPA is structured as a single-page, scrollable learning journey with six thematic sections: 1. Introduction, 2. Interactive Core Concepts Diagram, 3. Key Principles, 4. Gemini Analyst (New Interactive LLM Feature), 5. Interactive Scenarios ('Dynamik in Aktion'), and 6. a final Knowledge Check quiz. This structure was chosen to guide the user from basic definitions to complex applications and custom analysis via the LLM, enhancing active learning. The Gemini Analyst allows custom, structured analysis of user-defined scenarios. -->
+    <!-- Visualization & Content Choices: 
+    - Core Systems: Report Info (System definitions) -> Goal (Organize/Inform) -> Viz (Interactive nested diagram using HTML/CSS) -> Interaction (Click on system to show details in a panel) -> Justification (More engaging than a static table) -> Library/Method (Vanilla JS + Tailwind).
+    - Gemini Analyst (NEW): Report Info (General application of theory) -> Goal (Analyze/Apply custom scenarios) -> Viz (Input form and structured text output) -> Interaction (Text input, button click, LLM response loading/display) -> Justification (High-impact feature for deep learning and application) -> Library/Method (Vanilla JS + Gemini API).
+    - Scenarios: Report Info (Application questions) -> Goal (Apply/Compare) -> Viz (Scenario cards with buttons) -> Interaction (User selects an answer and gets immediate feedback) -> Justification (Turns passive quiz questions into active learning moments) -> Library/Method (Vanilla JS).
+    - Quiz: Report Info (MCQ questions) -> Goal (Inform/Test) -> Viz (Simple quiz interface) -> Interaction (Click answer, get feedback, next question) -> Justification (Standard self-assessment tool) -> Library/Method (Vanilla JS).
+    - NO SVG/Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        .system-box {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .system-box.active {
+            transform: scale(1.02);
+            box-shadow: 0 0 0 4px #60A5FA; /* Ring-blue-400 */
+        }
+        .feedback-correct {
+            background-color: #D1FAE5; /* Green-100 */
+            color: #065F46; /* Green-800 */
+            border-left: 4px solid #10B981; /* Green-500 */
+        }
+        .feedback-incorrect {
+            background-color: #FEE2E2; /* Red-100 */
+            color: #991B1B; /* Red-800 */
+            border-left: 4px solid #EF4444; /* Red-500 */
+        }
+        .btn-scenario.correct {
+            background-color: #10B981 !important;
+            color: white !important;
+        }
+        .btn-scenario.incorrect {
+            background-color: #EF4444 !important;
+            color: white !important;
+        }
+        /* Style for the LLM output's structure */
+        .gemini-analysis h4 {
+            font-weight: 700;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            color: #1E293B; /* slate-800 */
+        }
+        .loading-spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #3B82F6;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 0.5rem;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-2">Die System-ökologische Theorie</h1>
+            <p class="text-xl text-slate-600">Ein interaktiver Leitfaden zu Urie Bronfenbrenners Modell</p>
+        </header>
+
+        <!-- Section 1: Introduction -->
+        <section id="introduction" class="mb-16 bg-white p-8 rounded-xl shadow-md">
+            <h2 class="text-3xl font-bold mb-4 text-slate-900">Was ist das?</h2>
+            <p class="text-lg text-slate-700 leading-relaxed">
+                Urie Bronfenbrenners Modell beschreibt die menschliche Entwicklung nicht als isolierten Prozess, sondern als das Ergebnis komplexer Wechselwirkungen zwischen einem Individuum und seiner Umwelt. Diese Umwelt wird als eine Reihe von ineinander verschachtelten Systemen verstanden, von der unmittelbaren Familie bis hin zu gesamtgesellschaftlichen Werten. Diese interaktive Anwendung hilft Ihnen, diese Systeme und ihre Dynamik zu verstehen und anzuwenden.
+            </p>
+        </section>
+
+        <!-- Section 2: Core Concepts -->
+        <section id="core-concepts" class="mb-16">
+            <h2 class="text-3xl font-bold mb-6 text-center text-slate-900">Die Kernkonzepte: Interaktives Systemmodell</h2>
+            <p class="text-lg text-slate-700 text-center mb-8 max-w-3xl mx-auto">
+                Das Herzstück der Theorie sind fünf verschachtelte Umweltsysteme, die die Entwicklung beeinflussen. Klicken Sie auf die einzelnen Systemebenen, um mehr über deren Definition, Merkmale und ein konkretes Beispiel zu erfahren.
+            </p>
+            <div class="flex flex-col md:flex-row gap-8 items-start">
+                <div class="w-full md:w-1/2 flex justify-center items-center">
+                    <div id="diagram-container" class="w-full max-w-md p-4 space-y-2">
+                        <div id="makro" class="system-box bg-blue-100 border-2 border-blue-200 rounded-2xl p-4 text-center">
+                            <h3 class="font-bold text-blue-800">Makrosystem</h3>
+                            <div id="exo" class="system-box bg-green-100 border-2 border-green-200 rounded-2xl p-4 mt-2 text-center">
+                                <h3 class="font-bold text-green-800">Exosystem</h3>
+                                <div id="meso" class="system-box bg-yellow-100 border-2 border-yellow-200 rounded-2xl p-4 mt-2 text-center">
+                                    <h3 class="font-bold text-yellow-800">Mesosystem</h3>
+                                    <div id="mikro" class="system-box bg-rose-100 border-2 border-rose-200 rounded-2xl p-4 mt-2 text-center">
+                                        <h3 class="font-bold text-rose-800">Mikrosystem</h3>
+                                        <div class="bg-slate-200 rounded-full p-2 mt-2 inline-block">
+                                            <span class="font-bold text-slate-800">Individuum</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="chrono" class="system-box bg-purple-100 border-2 border-purple-200 rounded-2xl p-4 text-center">
+                            <h3 class="font-bold text-purple-800">Chronosystem (Zeit)</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/2 bg-white p-6 rounded-xl shadow-md min-h-[300px]">
+                    <div id="info-panel">
+                        <h3 id="info-title" class="text-2xl font-bold text-slate-900 mb-3">Bitte wählen Sie ein System</h3>
+                        <p id="info-definition" class="text-slate-700 mb-3"></p>
+                        <div id="info-example-container" class="hidden">
+                           <hr class="my-3">
+                           <h4 class="font-semibold text-slate-800">Beispiel (aus Sicht eines Kindes):</h4>
+                           <p id="info-example" class="text-slate-600 italic"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Key Principles -->
+        <section id="principles" class="mb-16">
+             <h2 class="text-3xl font-bold mb-6 text-center text-slate-900">Wichtige Prinzipien</h2>
+             <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-xl shadow-md">
+                    <h3 class="text-2xl font-bold mb-3 text-slate-900">1. Die aktive Rolle des Individuums</h3>
+                    <p class="text-lg text-slate-700">Der Mensch ist **kein passiver Empfänger** von Umwelteinflüssen. Er handelt in seinen Lebensräumen, wird durch sie beeinflusst und, ganz entscheidend, **beeinflusst sie auch selbst**. Diese Wechselseitigkeit ist ein zentraler Motor der Entwicklung.</p>
+                </div>
+                <div class="bg-white p-8 rounded-xl shadow-md">
+                    <h3 class="text-2xl font-bold mb-3 text-slate-900">2. Die subjektive Wahrnehmung</h3>
+                    <p class="text-lg text-slate-700">Für die Entwicklung ist nicht entscheidend, wie die Umwelt objektiv ist, sondern **wie sie vom Individuum subjektiv wahrgenommen und erlebt wird**. Die erlebte Realität formt das Verhalten und die Entwicklung maßgeblich.</p>
+                </div>
+             </div>
+        </section>
+
+        <!-- Section 4: Gemini Analyst -->
+        <section id="gemini-analyst" class="mb-16 bg-white p-8 rounded-xl shadow-lg">
+            <h2 class="text-3xl font-bold mb-6 text-center text-slate-900">Entwicklungs-Analyst ✨</h2>
+            <p class="text-lg text-slate-700 text-center mb-8 max-w-3xl mx-auto">
+                Testen Sie Ihr Verständnis, indem Sie ein **beliebiges Szenario** eingeben (z.B. "Ein Teenager wechselt wegen des neuen Jobs des Vaters die Schule") und eine tiefgehende, systemische Analyse erhalten, die alle fünf Systemebenen beleuchtet.
+            </p>
+            <div class="flex flex-col md:flex-row gap-4 mb-6">
+                <input type="text" id="scenario-input" placeholder="Geben Sie ein Entwicklungsszenario ein..." class="flex-grow p-3 border border-slate-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-slate-800">
+                <button id="analyze-btn" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors flex-shrink-0 disabled:bg-blue-400">
+                    Szenario analysieren
+                </button>
+            </div>
+            <div id="analysis-result" class="min-h-[100px] p-4 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 gemini-analysis">
+                <p>Ihre Analyse wird hier angezeigt.</p>
+            </div>
+        </section>
+
+        <!-- Section 5: Dynamic in Action -->
+        <section id="scenarios" class="mb-16">
+            <h2 class="text-3xl font-bold mb-6 text-center text-slate-900">Dynamik in Aktion (Übungsfragen)</h2>
+            <p class="text-lg text-slate-700 text-center mb-8 max-w-3xl mx-auto">
+                Analysieren Sie die folgenden vordefinierten Szenarien, um die Wechselwirkungen zu bestimmen.
+            </p>
+            <div id="scenario-container" class="space-y-8"></div>
+        </section>
+
+        <!-- Section 6: Knowledge Check -->
+        <section id="quiz" class="bg-white p-8 rounded-xl shadow-lg">
+            <h2 class="text-3xl font-bold mb-6 text-center text-slate-900">Wissens-Check</h2>
+            <div id="quiz-container">
+                <div id="quiz-progress" class="w-full bg-slate-200 rounded-full h-2.5 mb-6">
+                    <div id="quiz-progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+                <div id="quiz-question-container">
+                    <p id="quiz-question-text" class="text-xl font-semibold mb-6 text-center"></p>
+                    <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+                 <div id="quiz-feedback" class="mt-6 p-4 rounded-lg hidden"></div>
+                <div id="quiz-results" class="hidden text-center">
+                    <h3 class="text-2xl font-bold mb-4">Quiz abgeschlossen!</h3>
+                    <p class="text-lg mb-4">Sie haben <span id="quiz-score" class="font-bold"></span> von <span id="quiz-total" class="font-bold"></span> Fragen richtig beantwortet.</p>
+                    <button id="quiz-restart-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Nochmal versuchen</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Gemini API Configuration
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        
+        // Utility for API calls with exponential backoff
+        async function performApiCallWithRetry(payload, maxRetries = 5) {
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.status === 429 && attempt < maxRetries - 1) {
+                        const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        continue;
+                    }
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) {
+                        return text;
+                    } else {
+                        throw new Error("API response structure unexpected or empty.");
+                    }
+                } catch (error) {
+                    if (attempt === maxRetries - 1) {
+                        console.error("Gemini API call failed after max retries:", error);
+                        throw new Error("Analyse fehlgeschlagen. Bitte versuchen Sie es später erneut.");
+                    }
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Data for the application
+            const systemData = {
+                mikro: {
+                    title: 'Das Mikrosystem',
+                    definition: 'Umfasst die unmittelbaren Lebensbereiche, an denen eine Person aktiv teilnimmt. Hier finden direkte Interaktionen statt, und es bilden sich Muster von Tätigkeiten und Rollen.',
+                    example: 'Zuhause/Familie, Schule, Freundeskreis, Sportverein.'
+                },
+                meso: {
+                    title: 'Das Mesosystem',
+                    definition: 'Beschreibt die Wechselbeziehungen und Verbindungen zwischen den verschiedenen Mikrosystemen einer Person. Die Qualität dieser Verbindungen ist entscheidend.',
+                    example: 'Die Kommunikation und Abstimmung zwischen Elternhaus und Schule.'
+                },
+                exo: {
+                    title: 'Das Exosystem',
+                    definition: 'Bezieht sich auf Lebensbereiche, an denen die Person nicht selbst aktiv beteiligt ist, deren Ereignisse ihre Entwicklung aber indirekt stark beeinflussen.',
+                    example: 'Der Arbeitsplatz der Eltern, der Gemeinderat, das Schulsystem der älteren Geschwister.'
+                },
+                makro: {
+                    title: 'Das Makrosystem',
+                    definition: 'Stellt die gesamtgesellschaftlichen und kulturellen Rahmenbedingungen dar. Es umfasst Ideologien, Werte, Gesetze und Traditionen, die als "Blaupause" für die anderen Systeme dienen.',
+                    example: 'Das vorherrschende Bildungssystem, die Leistungsideologie, Menschenrechte.'
+                },
+                chrono: {
+                    title: 'Das Chronosystem',
+                    definition: 'Fügt die Dimension der Zeit hinzu. Es berücksichtigt sowohl Veränderungen im Lebenslauf einer Person (z.B. Geburt eines Geschwisters) als auch historische Ereignisse.',
+                    example: 'Die Scheidung der Eltern, eine Wirtschaftskrise, die Einführung des Internets.'
+                }
+            };
+            
+            const scenarioData = [
+                {
+                    scenario: "Eine Mutter erhält eine Beförderung mit mehr Gehalt, muss aber nun häufiger auf Geschäftsreisen. Die Gehaltserhöhung verbessert die Urlaubsqualität der Familie, während die Abwesenheit der Mutter das Familienklima belastet. Welches System ist der **Auslöser** für diese Veränderungen im Mikrosystem der Familie?",
+                    options: ["Mikrosystem", "Mesosystem", "Exosystem", "Makrosystem"],
+                    correctAnswer: "Exosystem",
+                    rationale: "Der Arbeitsplatz der Mutter (Exosystem für das Kind) ist der Auslöser, dessen Ereignisse das Mikrosystem (Familie) direkt beeinflussen."
+                },
+                {
+                    scenario: "Die Eltern eines Schülers engagieren sich aktiv im Schulbeirat und stimmen sich eng mit den Lehrern ab. Welches System wird durch die **Abstimmung** zwischen Eltern und Lehrern primär gestärkt?",
+                    options: ["Exosystem", "Mesosystem", "Makrosystem", "Chronosystem"],
+                    correctAnswer: "Mesosystem",
+                    rationale: "Die enge Abstimmung stärkt die Verbindung zwischen den Mikrosystemen Schule und Familie, was die Definition des Mesosystems ist."
+                },
+                {
+                    scenario: "Die in vielen westlichen Ländern vorherrschende **Leistungsideologie**, die Erfolg stark an beruflichen und schulischen Errungenschaften misst, wirkt als verhaltensprägende Kraft. Welcher Systemebene ist diese Ideologie zuzuordnen?",
+                    options: ["Mikrosystem", "Exosystem", "Mesosystem", "Makrosystem"],
+                    correctAnswer: "Makrosystem",
+                    rationale: "Kulturelle Ideologien und übergreifende Werte sind Kernbestandteile des Makrosystems."
+                },
+                {
+                    scenario: "Eine politische Jugendorganisation setzt sich erfolgreich dafür ein, dass das Wahlalter auf 16 Jahre gesenkt wird. Ein 17-jähriger Schüler, der sich aktiv dafür eingesetzt hat, hat damit primär auf welche Systemebene Einfluss genommen?",
+                    options: ["Mikrosystem", "Exosystem", "Chronosystem", "Makrosystem"],
+                    correctAnswer: "Makrosystem",
+                    rationale: "Eine Gesetzesänderung ist eine Veränderung der gesamtgesellschaftlichen Rahmenbedingungen und gehört somit zum Makrosystem."
+                }
+            ];
+
+            const quizData = [
+                {
+                    question: "Welches der folgenden ist das Hauptmerkmal eines Mikrosystems?",
+                    options: [
+                        "Ereignisse, an denen die Person indirekt beteiligt ist.",
+                        "Die unmittelbare aktive Beteiligung und Interaktion der Person.",
+                        "Wechselbeziehungen zwischen zwei Lebensbereichen.",
+                        "Gesamtgesellschaftliche Gesetze und Werte."
+                    ],
+                    correctAnswer: "Die unmittelbare aktive Beteiligung und Interaktion der Person."
+                },
+                {
+                    question: "Welches System bildet die Dimension der Zeit und des historischen Wandels ab?",
+                    options: ["Makrosystem", "Exosystem", "Chronosystem", "Mesosystem"],
+                    correctAnswer: "Chronosystem"
+                },
+                {
+                    question: "Welche Aussage beschreibt Bronfenbrenners Perspektive auf die Rolle des Individuums am besten?",
+                    options: [
+                        "Das Individuum ist ein passiver Empfänger von Umwelteinflüssen.",
+                        "Das Individuum ist ein aktiver Gestalter der eigenen Entwicklung und der Umwelt (Wechselseitigkeit).",
+                        "Das Individuum wirkt nur auf das Mikrosystem zurück.",
+                        "Die Rolle des Individuums ist irrelevant."
+                    ],
+                    correctAnswer: "Das Individuum ist ein aktiver Gestalter der eigenen Entwicklung und der Umwelt (Wechselseitigkeit)."
+                },
+                {
+                    question: "Nach Bronfenbrenner ist die entscheidende Größe für die Entwicklung die:",
+                    options: [
+                        "Die objektive Beschaffenheit der Umwelt.",
+                        "Die Häufigkeit der Interaktionen.",
+                        "Die subjektive Wahrnehmung der Umwelt.",
+                        "Die Anzahl der Mesosysteme."
+                    ],
+                    correctAnswer: "Die subjektive Wahrnehmung der Umwelt."
+                },
+            ];
+
+            // Core Concepts Section Logic
+            const diagramContainer = document.getElementById('diagram-container');
+            const infoTitle = document.getElementById('info-title');
+            const infoDefinition = document.getElementById('info-definition');
+            const infoExampleContainer = document.getElementById('info-example-container');
+            const infoExample = document.getElementById('info-example');
+            
+            diagramContainer.addEventListener('click', (e) => {
+                const systemBox = e.target.closest('.system-box');
+                if (systemBox) {
+                    const systemId = systemBox.id;
+                    const data = systemData[systemId];
+
+                    document.querySelectorAll('.system-box').forEach(box => box.classList.remove('active'));
+                    systemBox.classList.add('active');
+
+                    if (data) {
+                        infoTitle.textContent = data.title;
+                        infoDefinition.textContent = data.definition;
+                        infoExample.textContent = data.example;
+                        infoExampleContainer.classList.remove('hidden');
+                    }
+                }
+            });
+
+            // Gemini Analyst Logic
+            const scenarioInput = document.getElementById('scenario-input');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const analysisResult = document.getElementById('analysis-result');
+            
+            analyzeBtn.addEventListener('click', analyzeScenario);
+
+            async function analyzeScenario() {
+                const userScenario = scenarioInput.value.trim();
+                if (!userScenario) {
+                    analysisResult.innerHTML = '<p class="text-red-600">Bitte geben Sie ein Szenario zur Analyse ein.</p>';
+                    return;
+                }
+
+                analyzeBtn.disabled = true;
+                analysisResult.innerHTML = '<div class="loading-spinner"></div> Analyse läuft... Bitte warten Sie.';
+
+                // UPDATED SYSTEM PROMPT for simpler language and avoidance of jargon
+                const systemPrompt = `Sie sind ein Tutor und Experte für die System-ökologische Theorie von Urie Bronfenbrenner. Ihre Aufgabe ist es, das folgende Szenario für Schüler zu analysieren. WICHTIG: Verwenden Sie eine einfache, klare und leicht verständliche Sprache (B1/B2-Niveau). Vermeiden Sie akademischen Jargon und komplexe Fremdwörter. Erklären Sie Konzepte wie "Zusammenhang" oder "Widerspruch" statt "Kohärenz" oder "Inkonsistenz". Analysieren Sie detailliert, wie das Szenario jedes der fünf Systeme (Mikrosystem, Mesosystem, Exosystem, Makrosystem, Chronosystem) beeinflusst oder dadurch beeinflusst wird. Beginnen Sie mit einer kurzen, einfachen Zusammenfassung (maximal 2 Sätze) und verwenden Sie dann die folgenden strukturierten Überschriften für jeden Beitrag: <h4>Mikrosystem-Analyse:</h4>, <h4>Mesosystem-Analyse:</h4>, <h4>Exosystem-Analyse:</h4>, <h4>Makrosystem-Analyse:</h4>, <h4>Chronosystem-Analyse:</h4>. Halten Sie die Erklärungen pro System auf maximal 3 Sätze beschränkt.`;
+
+
+                const payload = {
+                    contents: [{ parts: [{ text: userScenario }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                };
+
+                try {
+                    const analysisText = await performApiCallWithRetry(payload);
+                    // Use innerHTML to allow the model's generated HTML tags (h4) to format the output
+                    analysisResult.innerHTML = analysisText;
+                } catch (error) {
+                    analysisResult.innerHTML = `<p class="text-red-600">${error.message}</p>`;
+                } finally {
+                    analyzeBtn.disabled = false;
+                }
+            }
+
+
+            // Scenarios Section Logic
+            const scenarioContainer = document.getElementById('scenario-container');
+            scenarioData.forEach((item, index) => {
+                const scenarioEl = document.createElement('div');
+                scenarioEl.className = 'bg-white p-6 rounded-xl shadow-md';
+                scenarioEl.innerHTML = `
+                    <p class="text-lg text-slate-700 mb-5">${index + 1}. ${item.scenario}</p>
+                    <div class="flex flex-wrap gap-3" id="options-${index}">
+                        ${item.options.map(opt => `<button class="btn-scenario bg-slate-200 text-slate-800 font-semibold py-2 px-4 rounded-lg hover:bg-slate-300 transition-colors">${opt}</button>`).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="mt-4 p-4 rounded-lg hidden"></div>
+                `;
+                scenarioContainer.appendChild(scenarioEl);
+
+                document.getElementById(`options-${index}`).addEventListener('click', (e) => {
+                    const btn = e.target.closest('button');
+                    if(btn) {
+                        const feedbackEl = document.getElementById(`feedback-${index}`);
+                        const isCorrect = btn.textContent === item.correctAnswer;
+                        
+                        document.querySelectorAll(`#options-${index} button`).forEach(b => {
+                            b.disabled = true;
+                            b.classList.remove('hover:bg-slate-300');
+                        });
+                        
+                        if (isCorrect) {
+                            btn.classList.add('correct');
+                            feedbackEl.innerHTML = `<strong>Richtig!</strong> ${item.rationale}`;
+                            feedbackEl.className = 'mt-4 p-4 rounded-lg feedback-correct';
+                        } else {
+                            btn.classList.add('incorrect');
+                            document.querySelector(`#options-${index} button:nth-child(${item.options.indexOf(item.correctAnswer) + 1})`).classList.add('correct');
+                            feedbackEl.innerHTML = `<strong>Leider nicht ganz.</strong> Richtig wäre ${item.correctAnswer}. ${item.rationale}`;
+                            feedbackEl.className = 'mt-4 p-4 rounded-lg feedback-incorrect';
+                        }
+                        feedbackEl.classList.remove('hidden');
+                    }
+                });
+            });
+            
+            // Quiz Section Logic
+            const quizContainer = document.getElementById('quiz-container');
+            const questionContainer = document.getElementById('quiz-question-container');
+            const questionText = document.getElementById('quiz-question-text');
+            const optionsContainer = document.getElementById('quiz-options');
+            const feedbackEl = document.getElementById('quiz-feedback');
+            const resultsContainer = document.getElementById('quiz-results');
+            const scoreEl = document.getElementById('quiz-score');
+            const totalEl = document.getElementById('quiz-total');
+            const restartBtn = document.getElementById('quiz-restart-btn');
+            const progressBar = document.getElementById('quiz-progress-bar');
+            
+            let currentQuestionIndex = 0;
+            let score = 0;
+
+            function loadQuiz() {
+                currentQuestionIndex = 0;
+                score = 0;
+                resultsContainer.classList.add('hidden');
+                questionContainer.classList.remove('hidden');
+                feedbackEl.classList.add('hidden');
+                showQuestion(currentQuestionIndex);
+            }
+
+            function updateProgressBar() {
+                const progress = ((currentQuestionIndex) / quizData.length) * 100;
+                progressBar.style.width = `${progress}%`;
+            }
+
+            function showQuestion(index) {
+                updateProgressBar();
+                const question = quizData[index];
+                questionText.textContent = question.question;
+                optionsContainer.innerHTML = '';
+                feedbackEl.classList.add('hidden');
+                
+                question.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.className = 'bg-slate-100 p-4 rounded-lg text-left hover:bg-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500';
+                    button.onclick = () => selectAnswer(option);
+                    optionsContainer.appendChild(button);
+                });
+            }
+            
+            function selectAnswer(selectedOption) {
+                 const question = quizData[currentQuestionIndex];
+                 const isCorrect = selectedOption === question.correctAnswer;
+                 
+                 if (isCorrect) {
+                     score++;
+                     feedbackEl.innerHTML = `<strong>Richtig!</strong>`;
+                     feedbackEl.className = 'mt-6 p-4 rounded-lg feedback-correct';
+                 } else {
+                     feedbackEl.innerHTML = `<strong>Falsch.</strong> Die richtige Antwort ist: "${question.correctAnswer}"`;
+                     feedbackEl.className = 'mt-6 p-4 rounded-lg feedback-incorrect';
+                 }
+                 feedbackEl.classList.remove('hidden');
+
+                 // Disable buttons after selection
+                 Array.from(optionsContainer.children).forEach(button => button.disabled = true);
+                 
+                 setTimeout(() => {
+                     currentQuestionIndex++;
+                     if (currentQuestionIndex < quizData.length) {
+                         showQuestion(currentQuestionIndex);
+                     } else {
+                         showResults();
+                     }
+                 }, 1500);
+            }
+
+            function showResults() {
+                progressBar.style.width = '100%';
+                questionContainer.classList.add('hidden');
+                feedbackEl.classList.add('hidden');
+                resultsContainer.classList.remove('hidden');
+                scoreEl.textContent = score;
+                totalEl.textContent = quizData.length;
+            }
+
+            restartBtn.addEventListener('click', loadQuiz);
+
+            loadQuiz();
+
+        });
+    </script>
+</body>
+</html>
